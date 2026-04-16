@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Give Feedback</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav>
+  <a href="/" class="brand">Smart<span>Portal</span></a>
+  <ul>
+    <li><a href="/my_complaints">My Complaints</a></li>
+    <li><a href="/logout" class="btn-nav">Logout</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+  <div class="form-card card">
+    <div style="text-align:center;margin-bottom:1.5rem;">
+      <div style="font-size:2.5rem;"></div>
+      <h2 style="font-size:1.5rem;margin-top:0.5rem;">Give Feedback</h2>
+      <p style="color:var(--text-light);font-size:0.9rem;">For: <strong>{{ complaint.title }}</strong></p>
+    </div>
+
+    <form method="POST">
+      <div class="form-group" style="text-align:center;">
+        <label>Rate your experience</label>
+        <div class="stars" style="justify-content:center;margin-top:0.5rem;" id="stars">
+          <span class="star" data-val="1"></span>
+          <span class="star" data-val="2"></span>
+          <span class="star" data-val="3"></span>
+          <span class="star" data-val="4"></span>
+          <span class="star" data-val="5"></span>
+        </div>
+        <input type="hidden" name="rating" id="ratingInput" value="5">
+      </div>
+
+      <div class="form-group">
+        <label>Your Feedback</label>
+        <textarea name="feedback" placeholder="How was the resolution? Was the issue fixed properly?" required></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full">Submit Feedback →</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  const stars = document.querySelectorAll('.star');
+  const input = document.getElementById('ratingInput');
+
+  function setStars(val) {
+    stars.forEach(s => {
+      s.classList.toggle('active', parseInt(s.dataset.val) <= val);
+    });
+    input.value = val;
+  }
+
+  setStars(5);
+  stars.forEach(s => s.addEventListener('click', () => setStars(parseInt(s.dataset.val))));
+</script>
+
+</body>
+</html>

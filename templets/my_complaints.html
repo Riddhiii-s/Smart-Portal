@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Complaints</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav>
+  <a href="/" class="brand">Smart<span>Portal</span></a>
+  <ul>
+    <li><a href="/dashboard">Dashboard</a></li>
+    <li><a href="/complaint">New Complaint</a></li>
+    <li><a href="/track">Track</a></li>
+    <li><a href="/logout" class="btn-nav">Logout</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+  <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+    <div>
+      <h1>My Complaints</h1>
+      <p>All complaints submitted by you</p>
+    </div>
+    <a href="/complaint" class="btn btn-primary">+ New Complaint</a>
+  </div>
+
+  {% if complaints %}
+  {% for c in complaints %}
+  <div class="complaint-detail">
+    <div class="meta">
+      <span class="complaint-id">{{ c.complaint_id }}</span>
+      <span class="badge
+        {% if c.status == 'Pending' %}badge-pending
+        {% elif c.status == 'In Progress' %}badge-progress
+        {% else %}badge-resolved{% endif %}">
+        {{ c.status }}
+      </span>
+      <span class="badge
+        {% if c.priority == 'High' %}badge-high
+        {% elif c.priority == 'Medium' %}badge-medium
+        {% else %}badge-low{% endif %}">
+        {{ c.priority }} Priority
+      </span>
+      <span class="badge" style="background:#f1f5f9;color:#475569;">{{ c.category }}</span>
+    </div>
+
+    <h3 style="font-size:1rem;margin-bottom:0.4rem;">{{ c.title }}</h3>
+    <p style="font-size:0.88rem;color:var(--text-light);margin-bottom:0.5rem;">{{ c.description }}</p>
+
+    {% if c.photo %}
+    <div style="margin-bottom:0.5rem;">
+      <img src="{{ url_for('static', filename='uploads/' + c.photo) }}"
+           style="max-height:120px;border-radius:8px;border:1px solid var(--border);">
+    </div>
+    {% endif %}
+
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+      <small style="color:var(--text-light);"> {{ c.date }}</small>
+      {% if c.status == 'Resolved' and not c.feedback %}
+      <a href="/feedback/{{ c._id }}" class="btn btn-sm btn-success"> Give Feedback</a>
+      {% endif %}
+      {% if c.feedback %}
+      <span style="font-size:0.8rem;color:var(--success);"> Feedback given ({{ c.rating }})</span>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+
+  {% else %}
+  <div class="card" style="text-align:center;padding:3rem;">
+    <div style="font-size:3rem;margin-bottom:1rem;"></div>
+    <h3>No complaints yet</h3>
+    <p style="color:var(--text-light);margin-bottom:1.5rem;">You haven't submitted any complaints</p>
+    <a href="/complaint" class="btn btn-primary">Submit Your First Complaint</a>
+  </div>
+  {% endif %}
+</div>
+
+</body>
+</html>

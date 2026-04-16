@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login</title>
+  <style>
+    body { margin:0; font-family:'Segoe UI',sans-serif; background:#f0fdf4; display:flex; align-items:center; justify-content:center; min-height:100vh; }
+    .card { background:white; border-radius:16px; padding:2.5rem; width:100%; max-width:420px; box-shadow:0 8px 32px rgba(0,128,0,0.12); border-top:5px solid #16a34a; }
+    .brand { text-align:center; margin-bottom:1.8rem; }
+    .brand h1 { font-size:1.8rem; color:#16a34a; margin:0 0 4px; }
+    .brand p { color:#166534; font-size:0.9rem; font-weight:600; margin:0; }
+    .form-group { margin-bottom:1rem; }
+    .form-group label { display:block; font-weight:700; font-size:0.88rem; color:#166534; margin-bottom:5px; }
+    .form-group input { width:100%; padding:11px 14px; border:1.5px solid #bbf7d0; border-radius:10px; font-size:0.95rem; outline:none; box-sizing:border-box; background:#f0fdf4; transition:border 0.2s; }
+    .form-group input:focus { border-color:#16a34a; background:white; box-shadow:0 0 0 3px rgba(22,163,74,0.1); }
+    .btn { width:100%; padding:13px; background:#16a34a; color:white; border:none; border-radius:10px; font-size:1rem; font-weight:700; cursor:pointer; margin-top:0.5rem; transition:background 0.2s; }
+    .btn:hover { background:#15803d; }
+    .alert { background:#fee2e2; color:#991b1b; border:1px solid #fecaca; padding:10px 14px; border-radius:8px; margin-bottom:1rem; font-size:0.88rem; }
+    .footer { text-align:center; margin-top:1rem; font-size:0.88rem; color:#64748b; }
+    .footer a { color:#16a34a; font-weight:700; }
+    .hint-box { background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:1rem; margin-top:1.2rem; font-size:0.82rem; color:#166534; }
+    .hint-box strong { display:block; margin-bottom:4px; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="brand">
+    <h1>Admin Login</h1>
+    <p>Department or Main Admin access</p>
+  </div>
+
+  {% if error %}
+  <div class="alert">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST">
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" name="username" placeholder="admin / canteen / hostel..." required autofocus/>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" name="password" placeholder="Enter password" required/>
+    </div>
+    <button type="submit" class="btn">Login</button>
+  </form>
+
+  <div class="hint-box">
+    <strong>Demo Credentials:</strong>
+    Main Admin: admin / admin123<br>
+    Dept Admins (password: dept123):<br>
+    canteen, hostel, library, classroom, academics
+  </div>
+
+  <div class="footer">
+    <a href="/login">← Student Login</a>
+  </div>
+</div>
+</body>
+</html>

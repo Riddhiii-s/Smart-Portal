@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body{margin:0;font-family:'Segoe UI',sans-serif;background:#f0fdf4;}
+    nav{background:white;padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #bbf7d0;}
+    nav .brand{font-size:1.3rem;font-weight:800;color:#16a34a;text-decoration:none;}
+    nav .brand span{color:#064e3b;}
+    nav ul{list-style:none;margin:0;padding:0;display:flex;gap:1rem;align-items:center;}
+    nav ul li a{text-decoration:none;color:#166534;font-weight:600;font-size:0.9rem;}
+    .btn-nav{background:#16a34a;color:white !important;padding:7px 16px;border-radius:8px;}
+    .container{max-width:1200px;margin:0 auto;padding:1.5rem;}
+    h1{color:#166534;font-size:1.5rem;margin-bottom:1.5rem;}
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem;}
+    .stat-card{background:white;border-radius:12px;padding:1.2rem;display:flex;align-items:center;gap:1rem;box-shadow:0 2px 8px rgba(0,128,0,0.08);border:1px solid #bbf7d0;}
+    .stat-card h3{font-size:1.8rem;color:#16a34a;margin:0;}
+    .stat-card p{margin:0;color:#64748b;font-size:0.85rem;}
+    .card{background:white;border-radius:12px;padding:1.2rem;box-shadow:0 2px 8px rgba(0,128,0,0.08);border:1px solid #bbf7d0;margin-bottom:1rem;}
+    .filters{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;}
+    .filters select{padding:8px 12px;border:1.5px solid #bbf7d0;border-radius:8px;font-size:0.88rem;outline:none;background:#f0fdf4;color:#166534;}
+    table{width:100%;border-collapse:collapse;font-size:0.88rem;}
+    th{background:#f0fdf4;padding:10px 14px;text-align:left;color:#166534;font-size:0.8rem;text-transform:uppercase;border-bottom:1px solid #bbf7d0;}
+    td{padding:12px 14px;border-bottom:1px solid #f0fdf4;vertical-align:middle;}
+    tr:hover td{background:#f0fdf4;}
+    .complaint-id{background:#dcfce7;color:#166534;padding:2px 8px;border-radius:6px;font-size:0.78rem;font-weight:700;}
+    .badge{padding:3px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;}
+    .badge-pending{background:#fef9c3;color:#854d0e;}
+    .badge-progress{background:#dbeafe;color:#1e40af;}
+    .badge-resolved{background:#dcfce7;color:#166534;}
+    .badge-high{background:#fee2e2;color:#991b1b;}
+    .badge-medium{background:#fef9c3;color:#854d0e;}
+    .badge-low{background:#dbeafe;color:#1e40af;}
+    .btn{display:inline-block;padding:5px 12px;border-radius:7px;font-size:0.8rem;font-weight:600;text-decoration:none;border:none;cursor:pointer;}
+    .btn-success{background:#16a34a;color:white;}
+    .btn-warning{background:#ca8a04;color:white;}
+    .btn-primary{background:#16a34a;color:white;width:100%;text-align:center;padding:10px;display:block;}
+    .form-group{margin-bottom:0.8rem;}
+    .form-group input,.form-group textarea{width:100%;padding:9px 12px;border:1.5px solid #bbf7d0;border-radius:8px;font-size:0.9rem;outline:none;box-sizing:border-box;background:#f0fdf4;}
+    .form-group input:focus,.form-group textarea:focus{border-color:#16a34a;background:white;}
+    .notice-card{background:#f0fdf4;border-left:3px solid #16a34a;border-radius:0 8px 8px 0;padding:0.8rem 1rem;margin-bottom:0.6rem;}
+    .notice-card h4{margin:0 0 4px;color:#166534;font-size:0.9rem;}
+    .notice-card p{margin:0;font-size:0.83rem;color:#374151;}
+    .notice-card small{color:#94a3b8;font-size:0.75rem;}
+    .table-wrap{overflow-x:auto;}
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="brand">Smart<span>Portal</span></a>
+  <ul>
+    <li><a href="/admin">Dashboard</a></li>
+    <li><a href="/students">Students</a></li>
+    <li><a href="/logout" class="btn-nav">Logout</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+  <h1>Admin Panel
+    {% if dept != 'All' %}
+    <span style="font-size:1rem;color:#16a34a;"> - {{ dept }} Dept</span>
+    {% endif %}
+  </h1>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div><h3>{{ total }}</h3><p>Total</p></div>
+    </div>
+    <div class="stat-card">
+      <div><h3 style="color:#ca8a04;">{{ pending }}</h3><p>Pending</p></div>
+    </div>
+    <div class="stat-card">
+      <div><h3 style="color:#2563eb;">{{ in_prog }}</h3><p>In Progress</p></div>
+    </div>
+    <div class="stat-card">
+      <div><h3 style="color:#16a34a;">{{ resolved }}</h3><p>Resolved</p></div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;">
+
+    <div>
+      <div class="card filters">
+        <strong style="font-size:0.9rem;color:#166534;">Filter:</strong>
+        <form method="GET" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+          <select name="status" onchange="this.form.submit()">
+            <option value="All" {% if filter_status=='All' %}selected{% endif %}>All Status</option>
+            <option value="Pending" {% if filter_status=='Pending' %}selected{% endif %}>Pending</option>
+            <option value="In Progress" {% if filter_status=='In Progress' %}selected{% endif %}>In Progress</option>
+            <option value="Resolved" {% if filter_status=='Resolved' %}selected{% endif %}>Resolved</option>
+          </select>
+          <select name="priority" onchange="this.form.submit()">
+            <option value="All" {% if filter_priority=='All' %}selected{% endif %}>All Priority</option>
+            <option value="High" {% if filter_priority=='High' %}selected{% endif %}>High</option>
+            <option value="Medium" {% if filter_priority=='Medium' %}selected{% endif %}>Medium</option>
+            <option value="Low" {% if filter_priority=='Low' %}selected{% endif %}>Low</option>
+          </select>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Student</th>
+                <th>Dept</th>
+                <th>Title</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in complaints %}
+              <tr>
+                <td><span class="complaint-id">{{ c.get('complaint_id', 'N/A') }}</span></td>
+                <td>
+                  {{ c.get('student_name', 'Unknown') }}<br>
+                  <small style="color:#94a3b8;">IRN: {{ c.get('irn', c.get('roll', 'N/A')) }}</small>
+                </td>
+                <td>{{ c.get('category', 'N/A') }}</td>
+                <td>
+                  {% set title = c.get('title', c.get('issue', 'No Title')) %}
+                  {{ title[:30] }}{% if title|length > 30 %}...{% endif %}
+                </td>
+                <td>
+                  {% set priority = c.get('priority', 'Low') %}
+                  <span class="badge {% if priority=='High' %}badge-high{% elif priority=='Medium' %}badge-medium{% else %}badge-low{% endif %}">
+                    {{ priority }}
+                  </span>
+                </td>
+                <td>
+                  {% set status = c.get('status', 'Pending') %}
+                  <span class="badge {% if status=='Pending' %}badge-pending{% elif status=='In Progress' %}badge-progress{% else %}badge-resolved{% endif %}">
+                    {{ status }}
+                  </span>
+                </td>
+                <td style="white-space:nowrap;">
+                  {% if c.get('status') != 'In Progress' %}
+                  <a href="/update_status/{{ c._id }}/In Progress" class="btn btn-warning">Progress</a>
+                  {% endif %}
+                  {% if c.get('status') != 'Resolved' %}
+                  <a href="/update_status/{{ c._id }}/Resolved" class="btn btn-success">Resolve</a>
+                  {% endif %}
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="7" style="text-align:center;color:#94a3b8;padding:2rem;">No complaints found</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h3 style="font-size:1rem;margin-bottom:1rem;color:#166534;">Complaints by Dept</h3>
+        <canvas id="deptChart" height="200"></canvas>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:1rem;margin-bottom:1rem;color:#166534;">Post Notice</h3>
+        <form method="POST" action="/admin/notice">
+          <div class="form-group">
+            <input type="text" name="title" placeholder="Notice title" required>
+          </div>
+          <div class="form-group">
+            <textarea name="message" placeholder="Notice message..." rows="3" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Post Notice</button>
+        </form>
+        {% if notices %}
+        <div style="margin-top:1rem;">
+          {% for n in notices %}
+          <div class="notice-card" style="position:relative;">
+            <h4>{{ n.title }}</h4>
+            <p>{{ n.message }}</p>
+            <small>{{ n.date }}</small>
+            <a href="/admin/notice/delete/{{ n._id }}"
+               style="position:absolute;top:0.75rem;right:0.75rem;color:#dc2626;font-size:0.8rem;text-decoration:none;">X</a>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const catData = {{ cat_data | tojson }};
+  const ctx = document.getElementById('deptChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: catData.map(d => d.category),
+      datasets: [{
+        label: 'Complaints',
+        data: catData.map(d => d.count),
+        backgroundColor: ['#dcfce7','#fef9c3','#dbeafe','#ffedd5','#ede9fe'],
+        borderColor: ['#16a34a','#ca8a04','#2563eb','#ea580c','#7c3aed'],
+        borderWidth: 2,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+    }
+  });
+</script>
+
+</body>
+</html>

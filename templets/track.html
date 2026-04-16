@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Complaint</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav>
+  <a href="/" class="brand">Smart<span>Portal</span></a>
+  <ul>
+    <li><a href="/login">Login</a></li>
+    <li><a href="/register" class="btn-nav">Register</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+  <div class="page-header">
+    <h1> Track Complaint</h1>
+    <p>Enter your complaint ID to check status — no login required</p>
+  </div>
+
+  <div class="card" style="max-width:500px;">
+    <form method="POST">
+      <div class="form-group">
+        <label>Complaint ID</label>
+        <input type="text" name="complaint_id" placeholder="e.g. CPL-2024-1234"
+               style="text-transform:uppercase;" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Search →</button>
+    </form>
+  </div>
+
+  {% if error %}
+  <div class="alert alert-danger" style="max-width:500px;margin-top:1rem;"> {{ error }}</div>
+  {% endif %}
+
+  {% if complaint %}
+  <div class="track-result" style="max-width:600px;margin-top:1.5rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem;">
+      <span class="complaint-id">{{ complaint.complaint_id }}</span>
+      <span class="badge
+        {% if complaint.status == 'Pending' %}badge-pending
+        {% elif complaint.status == 'In Progress' %}badge-progress
+        {% else %}badge-resolved{% endif %}">
+        {{ complaint.status }}
+      </span>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-step">
+        <div class="step-dot done">✓</div>
+        <span>Submitted</span>
+      </div>
+      <div class="progress-step">
+        <div class="step-dot {% if complaint.status in ['In Progress','Resolved'] %}done{% elif complaint.status == 'Pending' %}active{% endif %}">
+          {% if complaint.status in ['In Progress','Resolved'] %}✓{% else %}{% endif %}
+        </div>
+        <span>Pending</span>
+      </div>
+      <div class="progress-step">
+        <div class="step-dot {% if complaint.status == 'Resolved' %}done{% elif complaint.status == 'In Progress' %}active{% endif %}">
+          {% if complaint.status == 'Resolved' %}✓{% elif complaint.status == 'In Progress' %}{% else %}·{% endif %}
+        </div>
+        <span>In Progress</span>
+      </div>
+      <div class="progress-step">
+        <div class="step-dot {% if complaint.status == 'Resolved' %}done{% endif %}">
+          {% if complaint.status == 'Resolved' %}✓{% else %}·{% endif %}
+        </div>
+        <span>Resolved</span>
+      </div>
+    </div>
+
+    <table style="margin-top:0.5rem;">
+      <tr><td style="font-weight:600;width:140px;">Title</td><td>{{ complaint.title }}</td></tr>
+      <tr><td style="font-weight:600;">Department</td><td>{{ complaint.category }}</td></tr>
+      <tr><td style="font-weight:600;">Priority</td>
+        <td><span class="badge {% if complaint.priority=='High' %}badge-high{% elif complaint.priority=='Medium' %}badge-medium{% else %}badge-low{% endif %}">{{ complaint.priority }}</span></td>
+      </tr>
+      <tr><td style="font-weight:600;">Submitted</td><td>{{ complaint.date }}</td></tr>
+      <tr><td style="font-weight:600;">Description</td><td>{{ complaint.description }}</td></tr>
+    </table>
+  </div>
+  {% endif %}
+</div>
+
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Student Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav>
+  <a href="/" class="brand">Smart<span>Portal</span></a>
+  <ul>
+    <li><a href="/track">Track Complaint</a></li>
+    <li><a href="/login">Login</a></li>
+    <li><a href="/register" class="btn-nav">Register</a></li>
+    <li><a href="/admin/login" style="color:#16a34a;font-weight:700;border:1.5px solid #16a34a;padding:6px 14px;border-radius:8px;">Admin</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <h1>Smart Student Complaint &amp; Management System</h1>
+  <p>Submit and track complaints for Canteen, Hostel, Library, Classroom &amp; Academics — all in one place.</p>
+  <div class="hero-btns">
+    <a href="/register" class="btn-white">Get Started</a>
+    <a href="/track" class="btn-ghost">Track Complaint</a>
+  </div>
+  <div style="margin-top:1.5rem;">
+    <a href="/admin/login" style="color:rgba(255,255,255,0.85);font-size:0.9rem;text-decoration:underline;">
+      Admin? Login here →
+    </a>
+  </div>
+</div>
+
+{% if notices %}
+<div style="max-width:1100px;margin:2rem auto;padding:0 1.5rem;">
+  <h2 style="font-size:1.2rem;margin-bottom:1rem;">Latest Notices</h2>
+  {% for n in notices %}
+  <div class="notice-card">
+    <h4>{{ n.title }}</h4>
+    <p>{{ n.message }}</p>
+    <small>Posted by {{ n.by }} · {{ n.date }}</small>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="features">
+  <div class="feature-card">
+    <div class="icon"></div>
+    <h3>Canteen</h3>
+    <p>Report food quality, hygiene, or service issues</p>
+  </div>
+  <div class="feature-card">
+    <div class="icon"></div>
+    <h3>Hostel</h3>
+    <p>Maintenance, facilities, or accommodation issues</p>
+  </div>
+  <div class="feature-card">
+    <div class="icon"></div>
+    <h3>Library</h3>
+    <p>Books, infrastructure, or service complaints</p>
+  </div>
+  <div class="feature-card">
+    <div class="icon"></div>
+    <h3>Classroom</h3>
+    <p>Facilities, equipment, or environment issues</p>
+  </div>
+  <div class="feature-card">
+    <div class="icon"></div>
+    <h3>Academics</h3>
+    <p>Timetable, faculty, or curriculum related issues</p>
+  </div>
+  <div class="feature-card">
+    <div class="icon"></div>
+    <h3>Track Status</h3>
+    <p>Track your complaint anytime without login</p>
+  </div>
+</div>
+
+<div style="text-align:center;padding:2rem;color:var(--text-light);font-size:0.85rem;border-top:1px solid var(--border);">
+  Smart Student Portal &copy; 2024 | Flask + MongoDB
+</div>
+
+</body>
+</html>

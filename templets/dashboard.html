@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav>
+  <a href="/" class="brand">Smart<span>Portal</span></a>
+  <ul>
+    <li><a href="/dashboard">Dashboard</a></li>
+    <li><a href="/complaint">New Complaint</a></li>
+    <li><a href="/my_complaints">My Complaints</a></li>
+    <li><a href="/track">Track</a></li>
+    <li><a href="/logout" class="btn-nav">Logout</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+  <div class="page-header">
+    <h1>Welcome, {{ name }}! </h1>
+    <p>Here's an overview of your complaints</p>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon blue"></div>
+      <div>
+        <h3>{{ total }}</h3>
+        <p>Total Complaints</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon yellow"></div>
+      <div>
+        <h3>{{ pending }}</h3>
+        <p>Pending</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon cyan"></div>
+      <div>
+        <h3>{{ in_prog }}</h3>
+        <p>In Progress</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green"></div>
+      <div>
+        <h3>{{ resolved }}</h3>
+        <p>Resolved</p>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;flex-wrap:wrap;">
+
+    <div class="card">
+      <h3 style="margin-bottom:1rem;font-size:1.1rem;">Submit New Complaint</h3>
+      <p style="color:var(--text-light);font-size:0.9rem;margin-bottom:1.2rem;">Choose a department to file your complaint</p>
+      <div class="cat-grid" style="grid-template-columns:repeat(3,1fr);">
+        <a href="/complaint/Canteen" class="cat-card">
+          <span class="cat-icon"></span>
+          <h3>Canteen</h3>
+        </a>
+        <a href="/complaint/Hostel" class="cat-card">
+          <span class="cat-icon"></span>
+          <h3>Hostel</h3>
+        </a>
+        <a href="/complaint/Library" class="cat-card">
+          <span class="cat-icon"></span>
+          <h3>Library</h3>
+        </a>
+        <a href="/complaint/Classroom" class="cat-card">
+          <span class="cat-icon"></span>
+          <h3>Classroom</h3>
+        </a>
+        <a href="/complaint/Academics" class="cat-card">
+          <span class="cat-icon"></span>
+          <h3>Academics</h3>
+        </a>
+        <a href="/complaint" class="cat-card">
+          <span class="cat-icon"></span>
+          <h3>Other</h3>
+        </a>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h3 style="margin-bottom:1rem;font-size:1.1rem;"> Notice Board</h3>
+        {% if notices %}
+          {% for n in notices %}
+          <div class="notice-card">
+            <h4>{{ n.title }}</h4>
+            <p>{{ n.message }}</p>
+            <small>{{ n.date }}</small>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p style="color:var(--text-light);font-size:0.9rem;">No notices at the moment.</p>
+        {% endif %}
+      </div>
+
+      <div class="card" style="margin-top:1rem;">
+        <h3 style="margin-bottom:0.75rem;font-size:1.1rem;"> Track a Complaint</h3>
+        <p style="color:var(--text-light);font-size:0.85rem;margin-bottom:0.75rem;">Enter complaint ID to check status</p>
+        <a href="/track" class="btn btn-outline btn-full">Go to Tracker →</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
